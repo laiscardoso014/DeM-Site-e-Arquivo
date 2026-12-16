@@ -92,17 +92,49 @@
   function acende(){const r=fr.getBoundingClientRect(),vh=innerHeight;const p=Math.min(Math.max((vh*.85-r.top)/(r.height+vh*.35),0),1);const k=Math.round(p*ws.length);ws.forEach((w,i)=>w.classList.toggle('on',i<k));}
   if(reduz)ws.forEach(w=>w.classList.add('on'));else{acende();addEventListener('scroll',acende,{passive:true});}
 
-  /* ---------- jornada ---------- */
-  const tl=document.getElementById('trilha'),bar=document.getElementById('barra');
-  const passo=()=>tl.querySelector('.etapa').offsetWidth+16;
-  document.getElementById('jorProx').onclick=()=>tl.scrollBy({left:passo(),behavior:'smooth'});
-  document.getElementById('jorAnt').onclick=()=>tl.scrollBy({left:-passo(),behavior:'smooth'});
-  const prog=()=>{const m=tl.scrollWidth-tl.clientWidth;bar.style.width=(m>0?Math.max(tl.scrollLeft/m,.08)*100:100)+'%';};
-  tl.addEventListener('scroll',prog,{passive:true});prog();addEventListener('resize',prog);
+  /* ---------- jornada: etapas com indicador e avanço automático ---------- */
+  const tl=document.getElementById('trilha'),bar=document.getElementById('barra'),olP=document.getElementById('passos');
+  const etapas=[...tl.querySelectorAll('.etapa')],N=etapas.length;
+  etapas.forEach((e,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML='<button class="passo" type="button" data-i="'+i+'"><span class="pn">'+pad(i)+'</span><span class="pt">'+e.querySelector('h3').textContent+'</span></button>';
+    olP.appendChild(li);
+  });
+  const passosB=[...olP.querySelectorAll('.passo')];
+  let cur=0;
+  const visivelNaTrilha=i=>{const r=etapas[i].getBoundingClientRect(),t=tl.getBoundingClientRect();return r.left>=t.left-4&&r.right<=t.right+4;};
+  function marca(){
+    etapas.forEach((e,i)=>e.classList.toggle('ativa',i===cur));
+    passosB.forEach((b,i)=>{b.classList.toggle('feito',i<cur);if(i===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    bar.style.width='calc((100% - 100% / 6) * '+(cur/(N-1))+')';
+  }
+  function vai(i,rolar=true){
+    cur=(i+N)%N;marca();
+    if(rolar&&!visivelNaTrilha(cur)){const alvo=Math.min(tl.scrollLeft+etapas[cur].getBoundingClientRect().left-tl.getBoundingClientRect().left,tl.scrollWidth-tl.clientWidth);tl.scrollTo({left:alvo});}
+  }
+  document.getElementById('jorProx').onclick=()=>{vai(cur+1);ligaJ();};
+  document.getElementById('jorAnt').onclick=()=>{vai(cur-1);ligaJ();};
+  olP.addEventListener('click',e=>{const b=e.target.closest('.passo');if(b){vai(+b.dataset.i);ligaJ();}});
+  etapas.forEach((e,i)=>e.addEventListener('click',()=>{if(!tl.classList.contains('arrastou')){vai(i,false);ligaJ();}}));
+  tl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();vai(cur+1);ligaJ();}if(e.key==='ArrowLeft'){e.preventDefault();vai(cur-1);ligaJ();}});
+  /* rolagem manual: se a etapa ativa saiu da vista, a primeira visível vira a ativa */
+  let tRol=null;
+  tl.addEventListener('scroll',()=>{clearTimeout(tRol);tRol=setTimeout(()=>{if(!visivelNaTrilha(cur)){const i=etapas.findIndex((e,j)=>visivelNaTrilha(j));if(i>=0){cur=i;marca();}}},160);},{passive:true});
   let dx=null,sl=0;
-  tl.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dx=e.clientX;sl=tl.scrollLeft;tl.classList.add('arrastando');});
-  addEventListener('pointermove',e=>{if(dx===null)return;tl.scrollLeft=sl-(e.clientX-dx);});
-  addEventListener('pointerup',()=>{if(dx===null)return;dx=null;tl.classList.remove('arrastando');});
+  tl.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dx=e.clientX;sl=tl.scrollLeft;tl.classList.remove('arrastou');});
+  addEventListener('pointermove',e=>{if(dx===null)return;if(Math.abs(e.clientX-dx)>4){tl.classList.add('arrastando','arrastou');}tl.scrollLeft=sl-(e.clientX-dx);});
+  addEventListener('pointerup',()=>{if(dx===null)return;dx=null;tl.classList.remove('arrastando');setTimeout(()=>tl.classList.remove('arrastou'),0);});
+  /* passa sozinho a cada 5 s; pausa com o mouse em cima, no foco, no toque e fora da tela */
+  let pausaJ=false,vistaJ=false,timerJ=null;
+  const ligaJ=()=>{clearInterval(timerJ);if(!reduz)timerJ=setInterval(()=>{if(!pausaJ&&vistaJ&&!document.hidden)vai(cur+1);},5000);};
+  const secJ=document.getElementById('jornada');
+  secJ.addEventListener('mouseenter',()=>pausaJ=true);
+  secJ.addEventListener('mouseleave',()=>{pausaJ=false;ligaJ();});
+  secJ.addEventListener('focusin',()=>pausaJ=true);
+  secJ.addEventListener('focusout',()=>{pausaJ=false;ligaJ();});
+  tl.addEventListener('touchstart',()=>{pausaJ=true;clearTimeout(tl._t);tl._t=setTimeout(()=>{pausaJ=false;ligaJ();},8000);},{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{vistaJ=es[0].isIntersecting;},{threshold:.4}).observe(tl);else vistaJ=true;
+  marca();ligaJ();
 
   /* ---------- perguntas ---------- */
   const Q=['Precisa tirar uma ideia do papel?','Quer mais organização e clareza nos números?','Busca uma contabilidade que fala a sua língua?'];
