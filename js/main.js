@@ -20,10 +20,10 @@
   const lista=document.getElementById('servLista'),painel=document.getElementById('painel'),mob=document.getElementById('servMobile');
   S.forEach((s,i)=>{
     const li=document.createElement('li');li.setAttribute('role','presentation');
-    li.innerHTML='<button class="serv-btn" role="tab" id="tab'+i+'" aria-selected="'+(i===0)+'" aria-controls="painel"><span class="n">'+pad(i)+'</span><span class="nome">'+s.n+'</span><span class="seta">'+ic('seta')+'</span></button>';
+    li.innerHTML='<button class="serv-btn" role="tab" id="tab'+i+'" aria-selected="'+(i===0)+'" aria-controls="painel"><span class="sic">'+ic(s.ic)+'</span><span class="nome">'+s.n+'</span><span class="n">'+pad(i)+'</span></button>';
     lista.appendChild(li);
     const d=document.createElement('details');d.className='acc';if(i===0)d.open=true;
-    d.innerHTML='<summary><span class="n">'+pad(i)+'</span><span class="nome">'+s.n+'</span><span class="mais">'+ic('mais')+'</span></summary><div class="corpo">'+s.d+(s.destaque?' <b>'+s.destaque[0]+' '+s.destaque[1]+'.</b>':'')+'</div>';
+    d.innerHTML='<summary><span class="sic">'+ic(s.ic)+'</span><span class="nome">'+s.n+'</span><span class="mais">'+ic('mais')+'</span></summary><div class="corpo">'+s.d+(s.destaque?' <b>'+s.destaque[0]+' '+s.destaque[1]+'.</b>':'')+'</div>';
     mob.appendChild(d);
   });
   function mostra(i){
@@ -40,7 +40,7 @@
   lista.addEventListener('mouseover',e=>{const b=e.target.closest('.serv-btn');if(b&&matchMedia('(hover:hover)').matches)mostra(idx(b));});
   lista.addEventListener('keydown',e=>{
     const bs=[...lista.querySelectorAll('.serv-btn')],i=bs.indexOf(document.activeElement);if(i<0)return;
-    let j=null;if(e.key==='ArrowDown')j=(i+1)%bs.length;if(e.key==='ArrowUp')j=(i-1+bs.length)%bs.length;
+    let j=null;const c=getComputedStyle(lista).gridTemplateColumns.split(' ').length||1;if(e.key==='ArrowRight')j=(i+1)%bs.length;if(e.key==='ArrowLeft')j=(i-1+bs.length)%bs.length;if(e.key==='ArrowDown')j=(i+c)%bs.length;if(e.key==='ArrowUp')j=(i-c+bs.length)%bs.length;
     if(j!==null){e.preventDefault();bs[j].focus();mostra(j);}
   });
   mostra(0);
