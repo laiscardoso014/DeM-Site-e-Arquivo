@@ -297,9 +297,14 @@ section{position:relative}
 /* jornada */
 .jornada{overflow:hidden}
 .jornada .padrao{opacity:.6}
-.jor-nav{display:flex;gap:var(--s2);justify-content:flex-end}
-.jor-nav button{width:var(--s8);height:var(--s8);border-radius:50%;border:2px solid rgba(255,255,255,.4);background:none;color:#fff;cursor:pointer;display:grid;place-items:center;transition:.3s}
-.jor-nav button:hover{background:var(--laranja);border-color:var(--laranja);color:var(--sobre)}
+.jor-palco{position:relative}
+.jor-seta{position:absolute;top:50%;z-index:2;width:var(--s8);height:var(--s8);margin-top:calc(var(--s1) * -1);transform:translateY(-50%);border-radius:50%;border:1px solid rgba(255,255,255,.24);background:var(--verde-3);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.32);transition:background .3s,border-color .3s,color .3s}
+.jor-seta.ant{left:calc(var(--s6) * -1)}
+.jor-seta.prox{right:calc(var(--s6) * -1)}
+.jor-seta:hover{background:var(--laranja);border-color:var(--laranja);color:var(--sobre)}
+.jor-seta:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media (max-width:1439px){.jor-seta.ant{left:calc(var(--s4) * -1)}.jor-seta.prox{right:calc(var(--s4) * -1)}}
+@media (max-width:767px){.jor-seta{width:var(--s7);height:var(--s7)}.jor-seta.ant{left:calc(var(--s2) * -1)}.jor-seta.prox{right:calc(var(--s2) * -1)}}
 /* etapas: indicador de passos */
 .passos{list-style:none;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:var(--s2)}
 .passos::before,.passos-fill{content:"";position:absolute;top:15px;left:calc(100% / 12);height:2px;border-radius:var(--r-full)}
